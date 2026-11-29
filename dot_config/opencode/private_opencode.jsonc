@@ -140,6 +140,207 @@
           "name": "Claude Fable 5.2"
         }
       }
+    },
+    "qoder": {
+      "name": "Qoder (Agent2API)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://agt2api.l3zc.com/v1",
+        "apiKey": "{env:AGENT2API_KEY}"
+      },
+      "models": {
+        "Qwen4-Max": {
+          "name": "Qwen4 Max",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "Qwen3.8-Max": {
+          "name": "Qwen3.8 Max",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "Qwen3.8-Flash": {
+          "name": "Qwen3.8 Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "Fast": {
+          "name": "Fast",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "DeepSeek-V4-Pro": {
+          "name": "DeepSeek V4 Pro",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "DeepSeek-Flash": {
+          "name": "DeepSeek Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "GLM-5.4": {
+          "name": "GLM 5.4",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "GLM-5.3": {
+          "name": "GLM 5.3",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "GLM-5.3-Flash": {
+          "name": "GLM 5.3 Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "Kimi-K3.1-Pro": {
+          "name": "Kimi K3.1 Pro",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "high", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "Step-5-Preview": {
+          "name": "Step 5 Preview",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        },
+        "MiniMax-M3.1-Flash": {
+          "name": "MiniMax M3.1 Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high", "xhigh", "max"]
+            }
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          }
+        }
+      }
     }
   },
   "compaction": {

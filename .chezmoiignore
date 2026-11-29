@@ -14,6 +14,11 @@
 # SMB 书签只属于某个局域网，每台机器自己留一份。
 .config/gtk-4.0/servers
 
+# opencode 的 service.json 保存明文密钥（服务密码 / SSS_API_KEY /
+# AGENT2API_KEY）和机器本地状态，绝不能进仓库；换机器时用
+# `opencode service set env NAME <value>` 重新注入。
+.config/opencode/service.json
+
 # ════════════════════════════════════════════════════════════════════
 # 2. 按操作系统排除（自动生效，判定依据是 chezmoi 内置的 .chezmoi.os）
 #    Windows 上用不着的 Linux 桌面 / 系统配置，一律不应用。
