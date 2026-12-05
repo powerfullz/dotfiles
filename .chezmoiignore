@@ -63,6 +63,9 @@
 .config/locale.conf
 .zshrc
 .zimrc
+{{- else }}
+AppData/
+AppData/**
 {{- end }}
 
 # ════════════════════════════════════════════════════════════════════

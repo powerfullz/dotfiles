@@ -12,6 +12,9 @@ vim.filetype.add({
   },
 })
 
+-- json 的 parser 支持注释；没有独立的 jsonc parser。
+vim.treesitter.language.register("json", "jsonc")
+
 -- Hugo 的 text 节点要按扩展名注入成 html / xml / json。
 -- 不能靠 chezmoi-template.nvim 的自动回退：它按文件名推断，但 layouts 下的
 -- .html 已经被上面的 pattern 改成了 gotmpl，回退会推断成 gotmpl 自己。

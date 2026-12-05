@@ -3,6 +3,12 @@
 这份说明对应同目录下的 `gotmpl.lua`，以及
 `dot_config/nvim/after/queries/gotmpl/injections.scm`。
 改 nvim 配置请改 chezmoi 源目录里的文件，再 `chezmoi apply ~/.config/nvim`。
+Windows 默认读取 `%LOCALAPPDATA%\nvim`；其中模板插件配置和注入查询由
+`AppData/Local/nvim/` 下的 chezmoi 模板复用同一份源码。Windows 用：
+
+```powershell
+chezmoi apply "$env:LOCALAPPDATA\nvim"
+```
 
 ## 这套配置做了什么
 
@@ -20,9 +26,8 @@
 ```
 
 `nvim-treesitter` main 分支安装 parser 需要 `tree-sitter` CLI（Arch 上是
-`tree-sitter-cli`，不是 `tree-sitter` 库）。没有 CLI 时只能手动编译到
-`~/.local/share/nvim/site/parser/`，并且要把 `runtime/queries/<lang>` 复制到
-`~/.local/share/nvim/site/queries/`。
+`tree-sitter-cli`，Windows Scoop 上是 `tree-sitter`）以及 C 编译器。
+JSONC 复用支持注释的 `json` parser。
 
 ## 两个容易踩的坑
 
