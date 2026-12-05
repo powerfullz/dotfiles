@@ -20,6 +20,13 @@
 .config/opencode/service.json
 .dsh/.credentials.yaml
 
+# skills CLI 安装的 skills（方案 A）：清单在 .chezmoidata/skills.toml，
+# 由 run_onchange_install-opencode-skills.* 负责安装/更新。
+# 文件本体和全局 lock 属于机器状态，不进仓库。
+.agents/skills/
+.agents/skills/**
+.agents/.skill-lock.json
+
 # ════════════════════════════════════════════════════════════════════
 # 2. 按操作系统排除（自动生效，判定依据是 chezmoi 内置的 .chezmoi.os）
 #    Windows 上用不着的 Linux 桌面 / 系统配置，一律不应用。

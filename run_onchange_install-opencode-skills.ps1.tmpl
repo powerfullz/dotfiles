@@ -1,0 +1,16 @@
+{{- if eq .chezmoi.os "windows" }}
+# Install skills.sh skills listed in .chezmoidata/skills.toml.
+# Only installs missing skills (idempotent, fast); refresh with `npx skills update -g`.
+$ErrorActionPreference = "Stop"
+$base = Join-Path $HOME ".agents/skills"
+{{ range .skillSources -}}
+$skillArgs = @()
+foreach ($s in @({{ range $i, $s := .skills }}{{ if $i }}, {{ end }}"{{ $s }}"{{ end }})) {
+  if (-not (Test-Path (Join-Path $base "$s/SKILL.md"))) { $skillArgs += @("--skill", $s) }
+}
+if ($skillArgs.Count -gt 0) {
+  npx -y skills add {{ .source }} @skillArgs -a opencode -g -y --copy
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+{{ end -}}
+{{ end -}}

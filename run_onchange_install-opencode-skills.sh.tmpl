@@ -1,0 +1,17 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Install skills.sh skills listed in .chezmoidata/skills.toml.
+# Only installs missing skills (idempotent, fast); refresh with `npx skills update -g`.
+set -eu
+base="$HOME/.agents/skills"
+{{ range .skillSources -}}
+skill_args=""
+for s in{{ range .skills }} {{ . }}{{ end }}; do
+  [ -f "$base/$s/SKILL.md" ] || skill_args="$skill_args --skill $s"
+done
+if [ -n "$skill_args" ]; then
+  # Intentional word splitting: $skill_args holds multiple --skill flags.
+  npx -y skills add {{ .source }} $skill_args -a opencode -g -y --copy
+fi
+{{ end -}}
+{{ end -}}

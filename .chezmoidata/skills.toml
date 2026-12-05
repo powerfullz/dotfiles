@@ -1,0 +1,47 @@
+# skills.sh 安装清单（方案 A：chezmoi 管清单，skills CLI 管安装）。
+# 增删条目后 `chezmoi apply` 会自动重跑 run_onchange_install-opencode-skills.*。
+# 全局安装落在 ~/.agents/skills/（OpenCode 原生读取），已在 .chezmoiignore 排除。
+# 脚本只补缺失（以 SKILL.md 存在为准）；更新用 `npx skills update -g`。
+
+[[skillSources]]
+source = "vercel-labs/skills"
+skills = ["find-skills"]
+
+[[skillSources]]
+source = "semyonsinchenko/sem-skills"
+skills = ["guideme"]
+
+[[skillSources]]
+source = "szkocot/andrej-karpathy-skills"
+skills = ["karpathy-guidelines"]
+
+[[skillSources]]
+source = "anthropics/skills"
+skills = ["docx", "pdf", "pptx", "xlsx"]
+
+[[skillSources]]
+source = "cloudflare/skills"
+skills = [
+  "agents-sdk",
+  "basin",
+  "cf-cli",
+  "cloudflare",
+  "cloudflare-app-bootstrap",
+  "cloudflare-email-service",
+  "cloudflare-one",
+  "cloudflare-one-migrations",
+  "durable-objects",
+  "frameworks-on-cloudflare",
+  "gateway-workers",
+  "k2",
+  "nextjs-on-cloudflare",
+  "sandbox-migrate-to-next",
+  "sandbox-next",
+  "sandbox-stable",
+  "turnstile-spin",
+  "web-perf",
+  "workers-best-practices",
+  "workers-development",
+  "workers-profiling",
+  "wrangler",
+]
