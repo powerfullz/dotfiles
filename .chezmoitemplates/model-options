@@ -1,0 +1,1 @@
+{{- mergeOverwrite (deepCopy (default (dict) .defaults)) (omit .model "id") | toJson -}}

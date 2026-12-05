@@ -1,0 +1,47 @@
+{{- $rows := list -}}
+{{- range $provider := .modelProviders -}}
+  {{- $baseURL := $provider.baseURL -}}
+  {{- /* The Anthropic SDK appends /v1/messages to the API root. */ -}}
+  {{- if eq $provider.harnessApi "anthropic-messages" -}}
+    {{- $baseURL = trimSuffix "/v1" $baseURL -}}
+  {{- end -}}
+  {{- $config := dict "provider" $provider.harnessId "displayName" (default $provider.name (get $provider "harnessName")) "api" $provider.harnessApi "baseURL" $baseURL "apiKeyEnv" $provider.apiKeyEnv -}}
+  {{- $defaults := default (dict) (get $provider "modelDefaults") -}}
+  {{- with dig "settings" "reasoningEffort" "" $defaults -}}
+    {{- $_ := set $config "reasoning" . -}}
+  {{- end -}}
+  {{- $models := list -}}
+  {{- range $model := $provider.models -}}
+    {{- $options := includeTemplate "model-options" (dict "defaults" $defaults "model" $model) | fromJson -}}
+    {{- $entry := dict "id" $model.id -}}
+    {{- with get $options "name" -}}
+      {{- $_ := set $entry "name" . -}}
+    {{- end -}}
+    {{- with get $options "limit" -}}
+      {{- with get . "context" -}}
+        {{- $_ := set $entry "contextWindow" (int .) -}}
+      {{- end -}}
+      {{- with get . "output" -}}
+        {{- $_ := set $entry "maxTokens" (int .) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with without (dig "capabilities" "input" (list) $options) "video" -}}
+      {{- $_ := set $entry "input" . -}}
+    {{- end -}}
+    {{- $efforts := dict "off" nil -}}
+    {{- range dig "capabilities" "reasoning" "effort" (list) $options -}}
+      {{- $_ := set $efforts . . -}}
+    {{- end -}}
+    {{- with dig "settings" "reasoningEffort" "" $options -}}
+      {{- $_ := set $efforts . . -}}
+    {{- end -}}
+    {{- if gt (len $efforts) 1 -}}
+      {{- $_ := set $entry "reasoningEfforts" $efforts -}}
+    {{- end -}}
+    {{- $models = append $models $entry -}}
+  {{- end -}}
+  {{- $_ := set $config "models" $models -}}
+  {{- $rows = append $rows (dict "id" (printf "llm-pi-ai-%s" $provider.harnessId) "name" "@deepseek-ai/dsh-llm-pi-ai/provider" "config" $config) -}}
+{{- end -}}
+# Managed by chezmoi. Edit .chezmoidata/models.json in the source directory.
+{{ list (dict "insert" $rows) | toYaml -}}

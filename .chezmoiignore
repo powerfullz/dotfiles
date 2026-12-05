@@ -18,6 +18,7 @@
 # AGENT2API_KEY）和机器本地状态，绝不能进仓库；换机器时用
 # `opencode service set env NAME <value>` 重新注入。
 .config/opencode/service.json
+.dsh/.credentials.yaml
 
 # ════════════════════════════════════════════════════════════════════
 # 2. 按操作系统排除（自动生效，判定依据是 chezmoi 内置的 .chezmoi.os）

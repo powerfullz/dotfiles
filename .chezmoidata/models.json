@@ -1,0 +1,104 @@
+{
+  "modelProviders": [
+    {
+      "openCodeId": "uuapi",
+      "harnessId": "uuapi-google",
+      "harnessApi": "openai-completions",
+      "name": "UUAPI",
+      "harnessName": "UUAPI (Google)",
+      "canonical": "google",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "baseURL": "https://uuapi.net/v1",
+      "apiKeyEnv": "UUAPI_API_KEY",
+      "models": [
+        { "id": "gemini-3.5-flash-lite" },
+        { "id": "gemini-4-carbon" },
+        { "id": "gemini-4-hydrogen" },
+        { "id": "gemini-4-neon" }
+      ]
+    },
+    {
+      "openCodeId": "sss",
+      "harnessId": "sss-openai",
+      "harnessApi": "openai-responses",
+      "name": "sss",
+      "harnessName": "SSS (OpenAI)",
+      "canonical": "openai",
+      "baseURL": "https://node-hk.sssaiapi.com/api/v1",
+      "apiKeyEnv": "SSS_API_KEY",
+      "modelDefaults": {
+        "settings": {
+          "store": false,
+          "reasoningEffort": "high",
+          "textVerbosity": "medium",
+          "reasoningSummary": "auto",
+          "include": ["reasoning.encrypted_content"]
+        }
+      },
+      "models": [
+        { "id": "gpt-6.2-astra", "name": "GPT-6.2 Astra" },
+        { "id": "gpt-6.2-sol", "name": "GPT-6.2 Sol" },
+        { "id": "gpt-6.1-sol", "name": "GPT-6.1 Sol" },
+        { "id": "gpt-6-sol", "name": "GPT-6 Sol" },
+        { "id": "gpt-6-astra", "name": "GPT-6 Astra" },
+        { "id": "gpt-5.6-sol", "name": "GPT-5.6 Sol" }
+      ]
+    },
+    {
+      "openCodeId": "sss-anthropic",
+      "harnessId": "sss-anthropic",
+      "harnessApi": "anthropic-messages",
+      "name": "sss-anthropic",
+      "canonical": "anthropic",
+      "baseURL": "https://node-hk.sssaiapi.com/api/v1",
+      "apiKeyEnv": "SSS_API_KEY",
+      "models": [
+        { "id": "claude-opus-4-8", "name": "Claude Opus 4.8" },
+        { "id": "claude-opus-4-7", "name": "Claude Opus 4.7" },
+        { "id": "claude-opus-4-6", "name": "Claude Opus 4.6" },
+        { "id": "claude-opus-5", "name": "Claude Opus 5" },
+        { "id": "claude-opus-5-5", "name": "Claude Opus 5.5" },
+        { "id": "claude-sonnet-4-6", "name": "Claude Sonnet 4.6" },
+        { "id": "claude-sonnet-5", "name": "Claude Sonnet 5" },
+        { "id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5" },
+        { "id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5" },
+        { "id": "claude-haiku-5-5", "name": "Claude Haiku 5.5" },
+        { "id": "claude-fable-5", "name": "Claude Fable 5" },
+        { "id": "claude-fable-5-1", "name": "Claude Fable 5.1" },
+        { "id": "claude-fable-5-2", "name": "Claude Fable 5.2" }
+      ]
+    },
+    {
+      "openCodeId": "qoder",
+      "harnessId": "qoder",
+      "harnessApi": "openai-completions",
+      "name": "Qoder (Agent2API)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "baseURL": "https://agt2api.l3zc.com/v1",
+      "apiKeyEnv": "AGENT2API_KEY",
+      "modelDefaults": {
+        "capabilities": {
+          "tools": true,
+          "input": ["text", "image", "video"],
+          "output": ["text"],
+          "reasoning": { "supported": true }
+        },
+        "limit": { "context": 1000000, "output": 32768 }
+      },
+      "models": [
+        { "id": "Qwen4-Max", "name": "Qwen4 Max", "capabilities": { "reasoning": { "effort": ["low", "high", "xhigh"] } } },
+        { "id": "Qwen3.8-Max", "name": "Qwen3.8 Max", "capabilities": { "reasoning": { "effort": ["low", "medium", "xhigh"] } } },
+        { "id": "Qwen3.8-Flash", "name": "Qwen3.8 Flash", "capabilities": { "reasoning": { "effort": ["low", "medium", "xhigh"] } } },
+        { "id": "Fast", "name": "Fast", "capabilities": { "input": ["text", "image"] } },
+        { "id": "DeepSeek-V4-Pro", "name": "DeepSeek V4 Pro", "capabilities": { "input": ["text", "image"], "reasoning": { "effort": ["high", "max"] } } },
+        { "id": "DeepSeek-Flash", "name": "DeepSeek Flash", "capabilities": { "input": ["text", "image"], "reasoning": { "effort": ["low", "high", "max"] } } },
+        { "id": "GLM-5.4", "name": "GLM 5.4", "capabilities": { "reasoning": { "effort": ["low", "high", "max"] } } },
+        { "id": "GLM-5.3", "name": "GLM 5.3", "capabilities": { "input": ["text", "image"], "reasoning": { "effort": ["low", "high", "max"] } } },
+        { "id": "GLM-5.3-Flash", "name": "GLM 5.3 Flash", "capabilities": { "reasoning": { "effort": ["high", "max"] } } },
+        { "id": "Kimi-K3.1-Pro", "name": "Kimi K3.1 Pro", "capabilities": { "reasoning": { "effort": ["low", "high", "max"] } } },
+        { "id": "Step-5-Preview", "name": "Step 5 Preview", "capabilities": { "reasoning": { "effort": ["low", "medium", "high"] } } },
+        { "id": "MiniMax-M3.1-Flash", "name": "MiniMax M3.1 Flash", "capabilities": { "reasoning": { "effort": ["low", "medium", "high", "xhigh", "max"] } } }
+      ]
+    }
+  ]
+}
