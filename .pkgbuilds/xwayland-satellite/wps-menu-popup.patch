@@ -1,0 +1,306 @@
+From 6c39e94f92789d3e1e26e7ef7cbaa982c8295c05 Mon Sep 17 00:00:00 2001
+From: powerfullz <powerfullz@localhost>
+Date: Mon, 7 Dec 2026 13:20:44 +0800
+Subject: [PATCH] Treat WPS Office menus and dropdowns as popups
+
+---
+ src/xstate/mod.rs       | 60 ++++++++++++++++++++++++++++---------
+ src/xstate/selection.rs |  4 +--
+ src/xstate/tests.rs     | 66 +++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 112 insertions(+), 18 deletions(-)
+
+diff --git a/src/xstate/mod.rs b/src/xstate/mod.rs
+index 6f08eb9..ef8b698 100644
+--- a/src/xstate/mod.rs
++++ b/src/xstate/mod.rs
+@@ -13,7 +13,7 @@ use std::collections::HashMap;
+ use std::os::fd::BorrowedFd;
+ use std::rc::Rc;
+ use wayland_protocols::xdg::decoration::zv1::client::zxdg_toplevel_decoration_v1;
+-use xcb::{Xid, XidNew, x};
++use xcb::{x, Xid, XidNew};
+ use xcb_util_cursor::{Cursor, CursorContext};
+ 
+ // Sometimes we'll get events on windows that have already been destroyed
+@@ -368,9 +368,9 @@ impl XState {
+                         let attrs = self
+                             .connection
+                             .send_request(&x::GetWindowAttributes { window: e.window() });
+-                        let geometry = unwrap_or_skip_bad_window_cont!(
+-                            self.connection.wait_for_reply(geometry)
+-                        );
++                        let geometry = unwrap_or_skip_bad_window_cont!(self
++                            .connection
++                            .wait_for_reply(geometry));
+                         let attrs =
+                             unwrap_or_skip_bad_window_cont!(self.connection.wait_for_reply(attrs));
+ 
+@@ -399,10 +399,9 @@ impl XState {
+                             value_list: &[x::ConfigWindow::StackMode(x::StackMode::Below)]
+                         }
+                     ));
+-                    unwrap_or_skip_bad_window_cont!(
+-                        self.connection
+-                            .send_and_check_request(&x::MapWindow { window: e.window() })
+-                    );
++                    unwrap_or_skip_bad_window_cont!(self
++                        .connection
++                        .send_and_check_request(&x::MapWindow { window: e.window() }));
+                 }
+                 xcb::Event::X(x::Event::MapNotify(e)) => {
+                     unwrap_or_skip_bad_window_cont!(self.connection.send_and_check_request(
+@@ -659,6 +658,9 @@ impl XState {
+         let window_types = self
+             .get_net_wm_window_types(window)?
+             .unwrap_or_else(Vec::new);
++        let skip_taskbar = self
++            .get_net_wm_states(window)?
++            .is_some_and(|states| states.contains(&self.atoms.skip_taskbar));
+ 
+         let heuristics = WindowRoleHeuristics {
+             override_redirect,
+@@ -667,6 +669,7 @@ impl XState {
+             motif_wm_hints,
+             wm_class,
+             wm_normal_hints: size_hints,
++            skip_taskbar,
+         };
+         let role = heuristics.guess_window_role(&self.window_atoms);
+         if log::log_enabled!(target: "window_role_heuristics", log::Level::Debug) {
+@@ -801,6 +804,12 @@ impl XState {
+         PropertyCookieWrapper::new(&self.connection, cookie).resolve(resolver)
+     }
+ 
++    fn get_net_wm_states(&self, window: x::Window) -> XResult<Option<Vec<x::Atom>>> {
++        let cookie = self.get_property_cookie(window, self.atoms.net_wm_state, x::ATOM_ATOM, 32);
++        let resolver = |reply: x::GetPropertyReply| reply.value::<x::Atom>().to_vec();
++        PropertyCookieWrapper::new(&self.connection, cookie).resolve(resolver)
++    }
++
+     fn get_override_redirect(&self, window: x::Window) -> XResult<bool> {
+         self.connection
+             .wait_for_reply(
+@@ -905,6 +914,7 @@ xcb::atoms_struct! {
+         wm_pid => b"_NET_WM_PID" only_if_exists = false,
+         net_wm_state => b"_NET_WM_STATE" only_if_exists = false,
+         wm_fullscreen => b"_NET_WM_STATE_FULLSCREEN" only_if_exists = false,
++        skip_taskbar => b"_NET_WM_STATE_SKIP_TASKBAR" only_if_exists = false,
+         active_win => b"_NET_ACTIVE_WINDOW" only_if_exists = false,
+         client_list => b"_NET_CLIENT_LIST" only_if_exists = false,
+         supported => b"_NET_SUPPORTED" only_if_exists = false,
+@@ -939,6 +949,7 @@ xcb::atoms_struct! {
+         utility => b"_NET_WM_WINDOW_TYPE_UTILITY" only_if_exists = false,
+         tooltip => b"_NET_WM_WINDOW_TYPE_TOOLTIP" only_if_exists = false,
+         combo => b"_NET_WM_WINDOW_TYPE_COMBO" only_if_exists = false,
++        kde_override => b"_KDE_NET_WM_WINDOW_TYPE_OVERRIDE" only_if_exists = false,
+     }
+ }
+ 
+@@ -1131,7 +1142,11 @@ pub enum WindowRole {
+ impl WindowRole {
+     /// Define a toplevel or popup with no special properties
+     pub fn new_basic(popup: bool) -> Self {
+-        if popup { Self::Popup } else { Self::Toplevel }
++        if popup {
++            Self::Popup
++        } else {
++            Self::Toplevel
++        }
+     }
+     pub fn is_popup(&self) -> bool {
+         *self == Self::Popup
+@@ -1143,6 +1158,10 @@ const POPUP_WM_CLASSES: [&str; 2] = [
+     "yabridge-host.exe",    // wine 10.xx
+     "yabridge-host.exe.so", // wine 9.xx
+ ];
++// WPS Office maps its menus as undecorated NORMAL windows with the
++// _KDE_NET_WM_WINDOW_TYPE_OVERRIDE hint and no transient_for. Context menus are
++// fixed-size; dropdowns such as the font list are resizable but skip the taskbar.
++const WPS_WM_CLASSES: [&str; 4] = ["wps", "et", "wpp", "wpspdf"];
+ #[derive(Default)]
+ struct WindowRoleHeuristics {
+     override_redirect: bool,
+@@ -1151,6 +1170,7 @@ struct WindowRoleHeuristics {
+     motif_wm_hints: Option<motif::Hints>,
+     wm_class: Option<String>,
+     wm_normal_hints: Option<WmNormalHints>,
++    skip_taskbar: bool,
+ }
+ impl WindowRoleHeuristics {
+     fn guess_window_role(&self, window_atoms: &WindowTypes) -> WindowRole {
+@@ -1182,6 +1202,18 @@ impl WindowRoleHeuristics {
+                 .is_some_and(|(min, max)| min == max)
+         });
+ 
++        if !self.has_transient_for
++            && motif_no_decor
++            && (forced_size || self.skip_taskbar)
++            && self.window_types.contains(&window_atoms.kde_override)
++            && self
++                .wm_class
++                .as_ref()
++                .is_some_and(|c| WPS_WM_CLASSES.iter().any(|wps| c.eq_ignore_ascii_case(wps)))
++        {
++            return WindowRole::Popup;
++        }
++
+         let mut window_types = self.window_types.clone();
+         if self.window_types.is_empty() {
+             if !self.override_redirect && self.has_transient_for {
+@@ -1225,7 +1257,7 @@ impl WindowRoleHeuristics {
+     fn log(&self, connection: &xcb::Connection) -> String {
+         format!(
+             "override_redirect: {}, has_transient_for: {}, window_types: {:?}, \
+-            motif_wm_hints: {:?}, wm_class: {:?}, wm_normal_hints: {:?}",
++            motif_wm_hints: {:?}, wm_class: {:?}, wm_normal_hints: {:?}, skip_taskbar: {}",
+             self.override_redirect,
+             self.has_transient_for,
+             self.window_types
+@@ -1235,6 +1267,7 @@ impl WindowRoleHeuristics {
+             self.motif_wm_hints,
+             self.wm_class,
+             self.wm_normal_hints,
++            self.skip_taskbar,
+         )
+     }
+ }
+@@ -1489,10 +1522,9 @@ impl XConnection for RealConnection {
+     }
+ 
+     fn unmap_window(&mut self, window: x::Window) {
+-        unwrap_or_skip_bad_window_ret!(
+-            self.connection
+-                .send_and_check_request(&x::UnmapWindow { window })
+-        );
++        unwrap_or_skip_bad_window_ret!(self
++            .connection
++            .send_and_check_request(&x::UnmapWindow { window }));
+     }
+ 
+     fn raise_to_top(&mut self, window: x::Window) {
+diff --git a/src/xstate/selection.rs b/src/xstate/selection.rs
+index 8500a79..aecb782 100644
+--- a/src/xstate/selection.rs
++++ b/src/xstate/selection.rs
+@@ -1,8 +1,8 @@
+-use super::{XState, get_atom_name};
++use super::{get_atom_name, XState};
+ use crate::server::selection::{Clipboard, ForeignSelection, Primary, SelectionType};
+ use crate::{RealServerState, X11Selection};
+ use log::{debug, error, warn};
+-use rustix::event::{PollFd, PollFlags, poll};
++use rustix::event::{poll, PollFd, PollFlags};
+ use smithay_client_toolkit::data_device_manager::WritePipe;
+ use std::cell::RefCell;
+ use std::collections::VecDeque;
+diff --git a/src/xstate/tests.rs b/src/xstate/tests.rs
+index d59099c..f7c520f 100644
+--- a/src/xstate/tests.rs
++++ b/src/xstate/tests.rs
+@@ -1,5 +1,5 @@
+ use super::*;
+-use xcb::{XidNew, x::Atom};
++use xcb::{x::Atom, XidNew};
+ 
+ impl WindowTypes {
+     fn new() -> Self {
+@@ -15,6 +15,7 @@ impl WindowTypes {
+             utility: Atom::new(0x109),
+             tooltip: Atom::new(0x109),
+             combo: Atom::new(0x10a),
++            kde_override: Atom::new(0x10b),
+         }
+     }
+ }
+@@ -103,7 +104,7 @@ impl WmNormalHints {
+ 
+ mod window_role_heuristics {
+     use super::WmNormalHints;
+-    use crate::xstate::{WindowRole, WindowRoleHeuristics, WindowTypes, motif};
++    use crate::xstate::{motif, WindowRole, WindowRoleHeuristics, WindowTypes};
+     use xcb::x::Gravity;
+ 
+     #[test]
+@@ -240,6 +241,7 @@ mod window_role_heuristics {
+             window_types: vec![win_types.utility, win_types.normal],
+             wm_class: Some("wechat".into()),
+             wm_normal_hints: Some(wm_normal_hints.into()),
++            ..Default::default()
+         };
+         assert_eq!(win.guess_window_role(&win_types), WindowRole::Popup);
+     }
+@@ -261,6 +263,7 @@ mod window_role_heuristics {
+             window_types: vec![win_types.utility],
+             motif_wm_hints: Some(motif::Hints::from([0x2_u32, 0, 0, 0, 0].as_slice())),
+             wm_class: Some("Godot".into()),
++            ..Default::default()
+         };
+         assert_eq!(win.guess_window_role(&win_types), WindowRole::Popup);
+     }
+@@ -530,4 +533,63 @@ mod window_role_heuristics {
+         };
+         assert_eq!(win.guess_window_role(&win_types), WindowRole::Splash);
+     }
++
++    // WPS Office context menus are fixed-size, undecorated NORMAL windows with the KDE override hint
++    #[test]
++    fn wps_context_menu() {
++        let win_types = WindowTypes::new();
++        let wm_normal_hints = WmNormalHints::new()
++            .user_pos(1102, 773)
++            .user_size(330, 419)
++            .min_size(330, 419)
++            .max_size(330, 419)
++            .win_gravity(Gravity::Static);
++        let win = WindowRoleHeuristics {
++            motif_wm_hints: Some(motif::Hints::from([0x2_u32, 0x1, 0, 0, 0].as_slice())),
++            window_types: vec![win_types.kde_override, win_types.normal],
++            wm_class: Some("wps".into()),
++            wm_normal_hints: Some(wm_normal_hints.into()),
++            ..Default::default()
++        };
++        assert_eq!(win.guess_window_role(&win_types), WindowRole::Popup);
++    }
++
++    // WPS Office dropdowns (e.g. the font list) are resizable but skip the taskbar
++    #[test]
++    fn wps_font_dropdown() {
++        let win_types = WindowTypes::new();
++        let wm_normal_hints = WmNormalHints::new()
++            .user_size(444, 1393)
++            .min_size(444, 129)
++            .max_size(16383, 16383)
++            .win_gravity(Gravity::Static);
++        let win = WindowRoleHeuristics {
++            motif_wm_hints: Some(motif::Hints::from([0x2_u32, 0x1, 0, 0, 0].as_slice())),
++            window_types: vec![win_types.kde_override, win_types.normal],
++            wm_class: Some("wps".into()),
++            wm_normal_hints: Some(wm_normal_hints.into()),
++            skip_taskbar: true,
++            ..Default::default()
++        };
++        assert_eq!(win.guess_window_role(&win_types), WindowRole::Popup);
++    }
++
++    // The resizable WPS main window has the same hints minus the fixed size
++    #[test]
++    fn wps_main_window() {
++        let win_types = WindowTypes::new();
++        let wm_normal_hints = WmNormalHints::new()
++            .user_pos(0, 0)
++            .user_size(2448, 1395)
++            .min_size(659, 388)
++            .win_gravity(Gravity::Static);
++        let win = WindowRoleHeuristics {
++            motif_wm_hints: Some(motif::Hints::from([0x2_u32, 0x1, 0, 0, 0].as_slice())),
++            window_types: vec![win_types.kde_override, win_types.normal],
++            wm_class: Some("wps".into()),
++            wm_normal_hints: Some(wm_normal_hints.into()),
++            ..Default::default()
++        };
++        assert_eq!(win.guess_window_role(&win_types), WindowRole::Toplevel);
++    }
+ }
+-- 
+2.56.1
+
