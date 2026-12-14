@@ -23,9 +23,10 @@ default_floating = true
 default_floating_size_px = { width = 940, height = 640 }
 
 [[window_rule]]
-match.title = "^(Picture-in-Picture|Picture in picture)$"
+match.title = "^(Picture-in-Picture|Picture in picture|画中画)$"
 default_floating = true
 default_maximize = false
+default_floating_size_px = { width = 480, height = 270 }
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
 
 # 工具类程序和没有父窗口的独立小窗口默认浮动。
