@@ -1,5 +1,8 @@
 {{- $h := index .hosts .host -}}
 spawn-at-startup "noctalia"
+// 输入法由各会话自己启动。系统级 XDG autostart 已被
+// ~/.config/autostart/org.fcitx.Fcitx5.desktop 排除 niri / umbriel。
+spawn-at-startup "fcitx5"
 // spawn-at-startup "mako"
 // spawn-sh-at-startup "waypaper --restore"
 // polkit 认证由 Noctalia 内置 agent 处理（shell.polkit_agent = true）

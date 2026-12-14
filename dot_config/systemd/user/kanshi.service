@@ -1,6 +1,10 @@
 [Unit]
 Description=Dynamic output configuration for Wayland compositors
 Documentation=https://gitlab.freedesktop.org/emersion/kanshi
+# 只在 niri / Umbriel 会话运行；Plasma 由 KWin + kscreen 自己管输出。
+# 多个 `|` 触发条件是 OR，所以只在 KDE 等其它会话里跳过。
+ConditionEnvironment=|XDG_CURRENT_DESKTOP=umbriel
+ConditionEnvironment=|XDG_CURRENT_DESKTOP=niri
 PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target

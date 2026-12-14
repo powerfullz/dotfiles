@@ -39,6 +39,8 @@
 {{- if eq .chezmoi.os "windows" }}
 .config/environment.d/
 .config/environment.d/**
+.config/autostart/
+.config/autostart/**
 .config/fcitx5/
 .config/fcitx5/**
 .config/fontconfig/

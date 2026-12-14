@@ -1,0 +1,37 @@
+# fcitx5 的按会话启动配置。
+#
+# 系统自带的 /etc/xdg/autostart/org.fcitx.Fcitx5.desktop 会被 systemd 的
+# xdg-autostart-generator 变成 user unit，无条件地跑在每一个图形会话里。
+# 这里用同名用户级文件覆盖它，但三个会话都不由它启动：
+#
+#   niri     -> ~/.config/niri/startup.kdl 的 spawn-at-startup
+#   Umbriel  -> ~/.config/umbriel/startup.toml 的 autostart 列表
+#   Plasma   -> KWin 启动。系统设置 > 虚拟键盘 里选 "Fcitx 5"，
+#               KWin 会通过 zwp_input_method_v1 拉起 fcitx5。
+#               自行 autostart 会触发 fcitx5 的 "should be launched by KWin" 警告，
+#               而且拿不到 KWin 传的 socket。
+#
+# 保留这个文件而不是删掉，是因为 Plasma 的虚拟键盘 KCM 需要靠
+# X-KDE-Wayland-VirtualKeyboard=true 把 Fcitx 5 列出来。
+# 用 NotShowIn 而不是 Hidden=true，避免把条目从 KCM 列表里藏掉。
+[Desktop Entry]
+Type=Application
+Name=Fcitx 5
+Name[zh_CN]=Fcitx 5
+GenericName=Input Method
+GenericName[zh_CN]=输入法
+Comment=Start Input Method
+Comment[zh_CN]=启动输入法
+Exec=/usr/bin/fcitx5
+Icon=fcitx
+NoDisplay=true
+Terminal=false
+Categories=System;Utility;
+StartupNotify=false
+X-GNOME-AutoRestart=false
+X-GNOME-Autostart-Notify=false
+X-KDE-autostart-after=panel
+X-KDE-StartupNotify=false
+X-KDE-Wayland-VirtualKeyboard=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+NotShowIn=umbriel;niri;KDE;

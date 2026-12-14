@@ -9,6 +9,15 @@ cursor {
     xcursor-size 24
 }
 
+// Qt 程序走 GTK 主题，与 Noctalia 的 GTK 观感一致。
+// 从 environment.d 移到这里，避免影响 KDE Plasma 会话。
+// 输入法变量同样按会话分开：Plasma 由 KWin 的输入法前端接管，不能全局设置。
+environment {
+    QT_QPA_PLATFORMTHEME "gtk3"
+    QT_IM_MODULE "fcitx"
+    QT_IM_MODULES "wayland;fcitx"
+}
+
 debug {
   // Allows notification actions and window activation from Noctalia.
   honor-xdg-activation-with-invalid-serial

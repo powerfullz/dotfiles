@@ -1,11 +1,13 @@
 {{- $h := index .hosts .host -}}
-# 自启动。kanshi 由 systemd user service 管理，fcitx5 由 XDG autostart 启动，
-# 这里只放其余程序。改动需要重启 Umbriel。
+# 自启动。kanshi 由 systemd user service 管理；fcitx5 等其余程序在这里启动。
+# niri 用 spawn-at-startup，Plasma 用 ~/.config/autostart 里的同名条目。
+# 改动需要重启 Umbriel。
 # https://docs.noctalia.dev/umbriel/configuration/#general
 
 [general]
 autostart = [
   "noctalia",
+  "fcitx5",
 {{- if $h.sparkle }}
   "/opt/sparkle/sparkle",
 {{- end }}
@@ -17,3 +19,13 @@ show_cheatsheet = false
 # xwayland_xsettings 会把这些程序应该用的缩放倍数告诉它们。
 xwayland_native_resolution = true
 xwayland_xsettings = true
+
+# Umbriel 会话专用的 Qt 环境变量。
+# QT_QPA_PLATFORMTHEME=gtk3 原本放在 environment.d 里是全局的，会让 Plasma 下的
+# Qt 程序也强制走 GTK 主题、Breeze 不生效。这里只对 Umbriel 生效。
+# 输入法变量同理：Plasma 由 KWin 的输入法前端接管，不能全局设置。
+# 注意：改这里需要重启 Umbriel 会话。
+[environment]
+QT_QPA_PLATFORMTHEME = "gtk3"
+QT_IM_MODULE = "fcitx"
+QT_IM_MODULES = "wayland;fcitx"
