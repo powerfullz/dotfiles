@@ -1,0 +1,28 @@
+# Noctalia 手写配置层。GUI 改动写在 ~/.local/state/noctalia/settings.toml，
+# 同名键以那边为准。https://docs.noctalia.dev/noctalia/configuration/
+
+# 空闲管理，取代原来的 swayidle：10 分钟锁屏，再过 1 秒关闭显示器。
+# 休眠前锁屏由 [lockscreen].lock_before_suspend（默认 true）负责。
+# https://docs.noctalia.dev/noctalia/services/idle/
+[idle]
+behavior_order = ["lock", "screen-off", "suspend"]
+
+[idle.behavior.lock]
+timeout = 600
+action = "lock"
+enabled = true
+
+[idle.behavior.screen-off]
+timeout = 601
+action = "screen_off"
+enabled = true
+
+[idle.behavior.suspend]
+timeout = 900
+action = "lock_and_suspend"
+enabled = false
+
+# https://docs.noctalia.dev/noctalia/configuration/shell/
+[shell.screenshot]
+directory = "~/{{ .screenshotDir }}"
+filename_pattern = "Screenshot from %Y-%m-%d %H-%M-%S"

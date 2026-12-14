@@ -10,6 +10,7 @@
 .config/kitty/current-theme.conf
 .config/kitty/themes/noctalia.conf
 .config/fcitx5/conf/cached_layouts
+.config/umbriel/noctalia.toml
 
 # SMB 书签只属于某个局域网，每台机器自己留一份。
 .config/gtk-4.0/servers
@@ -62,6 +63,10 @@
 .config/noctalia/**
 .config/swaylock/
 .config/swaylock/**
+.config/systemd/
+.config/systemd/**
+.config/umbriel/
+.config/umbriel/**
 .config/waybar/
 .config/waybar/**
 .config/chrome-flags.conf

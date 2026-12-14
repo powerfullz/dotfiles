@@ -1,0 +1,19 @@
+{{- $h := index .hosts .host -}}
+# 自启动。kanshi 由 systemd user service 管理，fcitx5 由 XDG autostart 启动，
+# 这里只放其余程序。改动需要重启 Umbriel。
+# https://docs.noctalia.dev/umbriel/configuration/#general
+
+[general]
+autostart = [
+  "noctalia",
+{{- if $h.sparkle }}
+  "/opt/sparkle/sparkle",
+{{- end }}
+]
+show_cheatsheet = false
+
+# X11 程序按输出物理分辨率渲染，缩放屏上不再被放大而发虚。
+# 代价：不自己缩放界面的 X11 程序在缩放屏上会显得偏小。
+# xwayland_xsettings 会把这些程序应该用的缩放倍数告诉它们。
+xwayland_native_resolution = true
+xwayland_xsettings = true

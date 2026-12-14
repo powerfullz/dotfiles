@@ -1,0 +1,18 @@
+# 外观。用 Noctalia 推荐的合成器外观和 blur 设置。
+# https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/#compositor-settings
+# https://docs.noctalia.dev/umbriel/appearance/
+
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 10
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 2
+radius = 3
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1

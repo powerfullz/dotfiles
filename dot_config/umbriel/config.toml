@@ -1,0 +1,38 @@
+# Umbriel 主配置。以 /usr/share/umbriel/config.toml 为底，按原 niri 配置迁移。
+# 保存即生效；改完用 `umbriel config validate` 检查。
+# 完整参考：https://docs.noctalia.dev/umbriel/
+# https://docs.noctalia.dev/umbriel/configuration/#include
+#
+# 拆分方式对齐原 niri 配置：
+#   appearance.toml  <- config.kdl 里的外观部分
+#   input.toml       <- input.kdl
+#   keybind.toml     <- keybind.kdl
+#   layout.toml      <- layout.kdl
+#   window-rule.toml <- window-rule.kdl
+#   layer-rule.toml  <- window-rule.kdl 里的 layer-rule
+#   startup.toml     <- startup.kdl
+
+[include]
+files = [
+  "appearance.toml",
+  "input.toml",
+  "keybind.toml",
+  "layout.toml",
+  "window-rule.toml",
+  "layer-rule.toml",
+  "startup.toml",
+]
+
+# noctalia.toml 由 Noctalia 的 Umbriel 主题模板生成（颜色），不进 chezmoi。
+# https://docs.noctalia.dev/noctalia/templates/official/umbriel/
+[include.optional]
+files = ["noctalia.toml"]
+
+# ==============================================================================
+# Overview
+# 左上角热区在悬停后打开总览。
+# https://docs.noctalia.dev/umbriel/workspaces-overview/
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"

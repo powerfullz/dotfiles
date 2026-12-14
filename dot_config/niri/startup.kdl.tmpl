@@ -5,9 +5,8 @@ spawn-at-startup "noctalia"
 // polkit 认证由 Noctalia 内置 agent 处理（shell.polkit_agent = true）
 // 不要再启动 polkit-gnome：它会抢占 session agent，导致 Noctalia 注册失败
 // spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
-spawn-sh-at-startup "swayidle -w timeout 601 'niri msg action power-off-monitors' timeout 600 'noctalia msg session lock' before-sleep 'noctalia msg session lock'"
-spawn-at-startup "kanshi"
-spawn-at-startup "fcitx5"
+// 空闲锁屏/关屏由 Noctalia 的 [idle] 负责（~/.config/noctalia/config.toml）。
+// kanshi 由 systemd user service 启动，fcitx5 由 XDG autostart 启动。
 spawn-at-startup "Clash Nyanpasu"
 {{- if $h.sparkle }}
 spawn-at-startup "/opt/sparkle/sparkle"

@@ -1,0 +1,28 @@
+{{- $h := index .hosts .host -}}
+# 输入设备。
+# https://docs.noctalia.dev/umbriel/input/
+
+[input.keyboard]
+numlock_toggle = true
+
+{{- if $h.touchpad }}
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+accel_profile = "adaptive"
+sensitivity = 0.5
+scroll_method = "two_finger"
+scroll_factor = 0.75
+{{- end }}
+
+# 焦点跟随鼠标，只聚焦完全可见的窗口，悬停不滚动布局
+# （对应 niri 的 focus-follows-mouse max-scroll-amount="0%"）。
+# https://docs.noctalia.dev/umbriel/pointer-and-focus/
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.0
+
+[input.cursor]
+theme = "Bibata-Modern-Classic"
+size = 24

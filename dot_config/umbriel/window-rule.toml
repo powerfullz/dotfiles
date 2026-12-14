@@ -1,0 +1,72 @@
+# 窗口规则。按顺序合并，后面的规则覆盖前面的同名键。
+# 模态对话框（文件选择、确认框等）会自动挂到父窗口上并浮动，
+# 不再需要 niri 里那批按标题匹配的对话框规则。
+# https://docs.noctalia.dev/umbriel/window-rules/
+
+# Blur windows over the cached wallpaper blur.
+[[window_rule]]
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# 工具类程序和没有父窗口的独立小窗口默认浮动。
+[[window_rule]]
+match.app_id = [
+  "^qt5ct$",
+  "^qt6ct$",
+  "^nwg-look$",
+  "^com[.]github[.]hluk[.]copyq$",
+  "^(org[.]pulseaudio[.])?pavucontrol$",
+  "^blueman-manager$",
+  "^nm-applet$",
+  "^nm-connection-editor$",
+  "^waypaper$",
+  "^Emulator$",
+  "^(wine|wine-preloader|wine64-preloader)$",
+  "^timeshift-gtk$",
+  "^taskmgr[.]exe$",
+  "^xfce4-taskmanager$",
+]
+default_floating = true
+
+[[window_rule]]
+match.title = [
+  "^Volume Control$",
+  "^(Media viewer|媒体查看器)",
+  "^Library",
+  "^DevTools$",
+  "^(file_progress|File Operation Progress)$",
+  "^Confirm to replace files$",
+  "^nomacs",
+]
+default_floating = true
+
+# 这些程序默认占满整列宽度。
+[[window_rule]]
+match.app_id = ["^code$", "^Termius$", "^google-chrome$", "^helium$", "^Ladybird$"]
+default_scrolling_extent = 1.0
+
+# Frame the window being screencast in red; viewers never see the frame.
+[[window_rule]]
+match.is_cast_target = true
+border_color_focused = "#F38BA8FF"
+border_color_unfocused = "#7D0D2DFF"
