@@ -82,6 +82,19 @@ AppData/
 AppData/**
 {{- end }}
 
+# WPS 启动项基于本机安装的版本生成；没有对应的原版就不覆盖。
+{{- range list "wps" "prometheus" "et" "wpp" "pdf" }}
+{{- $desktop := printf "wps-office-%s.desktop" . }}
+{{- if or (ne $.chezmoi.os "linux") (not (stat (printf "/usr/share/applications/%s" $desktop))) }}
+.local/share/applications/{{ $desktop }}
+{{- end }}
+{{- end }}
+
+{{- if or (ne .chezmoi.os "linux") (not (stat "/usr/bin/kwin_wayland")) (not (stat "/usr/bin/wps")) }}
+.local/bin/wps-nested-kwin
+.local/share/applications/wps-nested-kwin.desktop
+{{- end }}
+
 # ════════════════════════════════════════════════════════════════════
 # 3. 其它机器的专属文件
 #    这些文件在仓库里是提交的（作为积累），但只会在它所属的机器上安装。

@@ -7,6 +7,12 @@ window-rule {
     default-floating-position x=32 y=32 relative-to="bottom-right"
 }
 
+// Little Zen also has a dynamic rule for titles set after opening.
+window-rule {
+    match app-id="^zen$" title="(^| — )(Zen 小窗|Little Zen)$"
+    open-floating true
+}
+
 window-rule {
     match title="^(Open File)(.*)$"
     match title="^(Select a File)(.*)$"
