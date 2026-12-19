@@ -4,28 +4,400 @@
   "lsp": true,
   "formatter": true,
   "providers": {
-    {{- range $i, $provider := .modelProviders }}
-    {{- if $i }},{{ end }}
-    {{ $provider.openCodeId | toJson }}: {
-      "name": {{ $provider.name | toJson }},
-      {{- with get $provider "canonical" }}
-      "canonical": {{ . | toJson }},
-      {{- end }}
-      {{- with get $provider "package" }}
-      "package": {{ . | toJson }},
-      {{- end }}
+    "uuapi": {
+      "name": "UUAPI",
+      "canonical": "google",
+      "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": {{ $provider.baseURL | toJson }},
-        "apiKey": {{ printf "{env:%s}" $provider.apiKeyEnv | toJson }}
+        "baseURL": "https://uuapi.net/v1",
+        "apiKey": {{ (bitwarden "item" "UUAPI_API_KEY").login.password | toJson }}
       },
       "models": {
-        {{- range $j, $model := $provider.models }}
-        {{- if $j }},{{ end }}
-        {{ $model.id | toJson }}: {{ includeTemplate "model-options" (dict "defaults" (get $provider "modelDefaults") "model" $model) | fromJson | toPrettyJson | indent 8 | trim }}
-        {{- end }}
+        "gemini-3.5-flash-lite": {},
+        "gemini-4-carbon": {},
+        "gemini-4-hydrogen": {},
+        "gemini-4-neon": {}
+      }
+    },
+    "sss": {
+      "name": "sss",
+      "canonical": "openai",
+      "settings": {
+        "baseURL": "https://node-hk.sssaiapi.com/api/v1",
+        "apiKey": {{ (bitwarden "item" "SSS_API_KEY").login.password | toJson }}
+      },
+      "models": {
+        "gpt-6.3-astra": {},
+        "gpt-6.2-astra": {},
+        "gpt-6.2-sol": {},
+        "gpt-6.1-sol": {},
+        "gpt-6-sol": {},
+        "gpt-6-astra": {},
+        "gpt-5.6-sol": {}
+      }
+    },
+    "sss-anthropic": {
+      "name": "sss-anthropic",
+      "canonical": "anthropic",
+      "settings": {
+        "baseURL": "https://node-hk.sssaiapi.com/api/v1",
+        "apiKey": {{ (bitwarden "item" "SSS_API_KEY").login.password | toJson }}
+      },
+      "models": {
+        "claude-opus-4-8": {
+          "name": "Claude Opus 4.8"
+        },
+        "claude-opus-4-7": {
+          "name": "Claude Opus 4.7"
+        },
+        "claude-opus-4-6": {
+          "name": "Claude Opus 4.6"
+        },
+        "claude-opus-5": {
+          "name": "Claude Opus 5"
+        },
+        "claude-opus-5-5": {
+          "name": "Claude Opus 5.5"
+        },
+        "claude-sonnet-4-6": {
+          "name": "Claude Sonnet 4.6"
+        },
+        "claude-sonnet-5": {
+          "name": "Claude Sonnet 5"
+        },
+        "claude-sonnet-5-5": {
+          "name": "Claude Sonnet 5.5"
+        },
+        "claude-haiku-4-5-20251001": {
+          "name": "Claude Haiku 4.5"
+        },
+        "claude-haiku-5-5": {
+          "name": "Claude Haiku 5.5"
+        },
+        "claude-fable-5": {
+          "name": "Claude Fable 5"
+        },
+        "claude-fable-5-1": {
+          "name": "Claude Fable 5.1"
+        },
+        "claude-fable-5-2": {
+          "name": "Claude Fable 5.2"
+        }
+      }
+    },
+    "qoder": {
+      "name": "Qoder (Agent2API)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://agt2api.l3zc.com/v1",
+        "apiKey": {{ (bitwarden "item" "AGENT2API_KEY").login.password | toJson }}
+      },
+      "models": {
+        "Qwen4-Max": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Qwen4 Max"
+        },
+        "Qwen3.8-Max": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Qwen3.8 Max"
+        },
+        "Qwen3.8-Flash": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Qwen3.8 Flash"
+        },
+        "Fast": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Fast"
+        },
+        "DeepSeek-V4-Pro": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "DeepSeek V4 Pro"
+        },
+        "DeepSeek-Flash": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "DeepSeek Flash"
+        },
+        "GLM-5.4": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "GLM 5.4"
+        },
+        "GLM-5.3": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "GLM 5.3"
+        },
+        "GLM-5.3-Flash": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "GLM 5.3 Flash"
+        },
+        "Kimi-K3.1-Pro": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Kimi K3.1 Pro"
+        },
+        "Step-5-Preview": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "Step 5 Preview"
+        },
+        "MiniMax-M3.1-Flash": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "effort": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "supported": true
+            },
+            "tools": true
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 32768
+          },
+          "name": "MiniMax M3.1 Flash"
+        }
       }
     }
-    {{- end }}
   },
   "compaction": {
     "auto": true,
@@ -64,7 +436,8 @@
     "servers": {
       "context7": {
         "type": "remote",
-        "url": "https://mcp.context7.com/mcp"
+        "url": "https://mcp.context7.com/mcp/oauth",
+        "oauth": {}
       },
       "gh_grep": {
         "type": "remote",

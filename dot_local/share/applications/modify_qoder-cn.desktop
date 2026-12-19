@@ -1,0 +1,2 @@
+#!/bin/sh
+sed 's|^MimeType=.*|MimeType=x-scheme-handler/qoder-cn;|'

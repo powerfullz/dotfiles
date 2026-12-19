@@ -1,0 +1,13 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+
+# 关联和 WPS 启动项应用完成后重建用户级数据库。
+data_home={{ joinPath .chezmoi.destDir ".local/share" | quote }}
+if [ -d "$data_home/mime/packages" ] && command -v update-mime-database >/dev/null 2>&1; then
+    XDG_DATA_HOME="$data_home" update-mime-database "$data_home/mime"
+fi
+if [ -d "$data_home/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$data_home/applications"
+fi
+{{ end -}}

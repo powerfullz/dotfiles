@@ -82,6 +82,20 @@ AppData/
 AppData/**
 {{- end }}
 
+# MIME 关联仅用于 Linux；WPS 类型和图标依赖已安装的 WPS。
+{{- if ne .chezmoi.os "linux" }}
+.config/mimeapps.list
+.local/share/applications/qoder-cn.desktop
+.local/share/applications/ishellpro-handler.desktop
+{{- end }}
+{{- if or (ne .chezmoi.os "linux") (not (stat "/usr/share/applications/wps-office-wps.desktop")) }}
+.local/share/mime/packages/Override.xml
+{{- end }}
+{{- if or (ne .chezmoi.os "linux") (not (stat "/usr/share/icons/Papirus/index.theme")) (not (stat "/usr/share/icons/hicolor/128x128/mimetypes/wps-office-doc.png")) }}
+.local/share/icons/Papirus/
+.local/share/icons/Papirus/**
+{{- end }}
+
 # WPS 启动项基于本机安装的版本生成；没有对应的原版就不覆盖。
 {{- range list "wps" "prometheus" "et" "wpp" "pdf" }}
 {{- $desktop := printf "wps-office-%s.desktop" . }}

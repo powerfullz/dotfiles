@@ -11,3 +11,7 @@
 
 [data]
     host = {{ $host | quote }}
+
+# 未设置 BW_SESSION 时由 chezmoi 统一解锁一次，模板渲染完再锁回。
+[bitwarden]
+    unlock = "auto"
